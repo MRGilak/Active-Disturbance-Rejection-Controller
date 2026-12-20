@@ -47,7 +47,7 @@ classdef ADRCMex < handle
             addParameter(p, 'inputDelay', 0);
             addParameter(p, 'TD_method', 'none');
             addParameter(p, 'TD_params', {});
-            addParameter(p, 'useCascaded', false); %#ok<INUSD>
+            addParameter(p, 'useCascaded', false);
             addParameter(p, 'numObservers', 1);
             addParameter(p, 'estimateLayers', []);
             addParameter(p, 'observerGains', []);
@@ -59,6 +59,9 @@ classdef ADRCMex < handle
                 r.omega_o = r.omega_c * r.kob;
             elseif ~ismember('kob', p.UsingDefaults) && ismember('omega_o', p.UsingDefaults)
                 r.omega_o = r.omega_c * r.kob;
+            end
+            if r.useCascaded && ismember('numObservers', p.UsingDefaults)
+                r.numObservers = 2;
             end
             if r.numObservers < 1 || r.numObservers > 4 || r.numObservers ~= floor(r.numObservers)
                 error('ADRC:Initialize', 'numObservers must be an integer from 1 to 4');

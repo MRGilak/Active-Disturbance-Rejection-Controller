@@ -42,9 +42,24 @@ void ADRC::initialize(double Tsettle_val, double kob_val, double b0_val,
     if (Tsettle_val <= 0 || kob_val <= 0 || Ke_val <= 0 || dT_val <= 0 || inputDelay < 0)
         throw std::invalid_argument("Invalid ADRC initialization parameter");
     initialize(2.0 * (n + 1) / Tsettle_val,
-               {2.0 * (n + 1) * kob_val / Tsettle_val}, b0_val / Ke_val,
+               std::vector<double>{2.0 * (n + 1) * kob_val / Tsettle_val}, b0_val / Ke_val,
                uMin_val, uMax_val, dT_val, XhatInit, uInit, inputDelay,
-               TD_method, TD_params, useCascaded_val, 1, {}, {}, {});
+               TD_method, TD_params, useCascaded_val, 0, {}, {}, {});
+}
+
+void ADRC::initialize(double omega_c_val, std::initializer_list<double> omega_o_val,
+                      double b0_val, double uMin_val, double uMax_val,
+                      double dT_val, std::vector<double> XhatInit, double uInit,
+                      double inputDelay, std::string TD_method,
+                      std::vector<double> TD_params, bool useCascaded_val,
+                      int numObservers_val, std::vector<int> estimateLayers_val,
+                      std::vector<double> observerGains,
+                      std::vector<double> controllerGains)
+{
+    initialize(omega_c_val, std::vector<double>(omega_o_val), b0_val,
+               uMin_val, uMax_val, dT_val, XhatInit, uInit, inputDelay,
+               TD_method, TD_params, useCascaded_val, numObservers_val,
+               estimateLayers_val, observerGains, controllerGains);
 }
 
 void ADRC::initialize(double omega_c_val, std::vector<double> omega_o_val,
@@ -56,6 +71,8 @@ void ADRC::initialize(double omega_c_val, std::vector<double> omega_o_val,
                       std::vector<double> observerGains,
                       std::vector<double> controllerGains)
 {
+    if (numObservers_val == 0)
+        numObservers_val = useCascaded_val ? 2 : 1;
     if (omega_c_val <= 0 || dT_val <= 0 || inputDelay < 0 || numObservers_val < 1)
         throw std::invalid_argument("Invalid ADRC initialization parameter");
     if (omega_o_val.size() == 1)

@@ -112,11 +112,11 @@ obj = ADRC(systemOrder)
 ```
 
 **Parameters:**
-- `systemOrder`: System order (1-4)
+- `systemOrder`: System order (positive integer)
 
 **Example:**
 ```matlab
-controller = ADRC(2);  % For 2nd-order system
+controller = adrc.ADRC(2);  % For 2nd-order system
 ```
 
 ### Methods
@@ -126,18 +126,23 @@ controller = ADRC(2);  % For 2nd-order system
 Initialize controller with name-value pairs.
 
 **Name-Value Parameters:**
-- `'Tsettle'`: Settling time (default: 1.0)
-- `'kob'`: Observer bandwidth multiplier (default: 10)
+- `'omega_c'`: Controller bandwidth (default: 4)
+- `'omega_o'`: Observer bandwidth, a scalar or one value per observer (default: 40)
+- `'Tsettle'`: Settling time. If given, it sets `omega_c = 2*(n+1)/Tsettle` and `omega_o = kob*omega_c`
+- `'kob'`: Observer bandwidth multiplier (default: 10). Without `Tsettle`, it is used only if `omega_o` is not given
 - `'b0'`: Control gain estimate (default: 1.0)
 - `'uMin'`: Lower saturation limit (default: -inf)
 - `'uMax'`: Upper saturation limit (default: inf)
 - `'dT'`: Sample time (default: 0.01)
 - `'XhatInit'`: Initial extended state (default: zeros)
 - `'uInit'`: Initial control input (default: 0)
-- `'Ke'`: Error scaling gain (default: 1)
 - `'inputDelay'`: Input delay in seconds (default: 0)
 - `'TD_method'`: TD method or 'none' (default: 'none')
 - `'TD_params'`: Cell array of TD parameters (default: {})
+- `'useCascaded'`: Use two cascaded observers unless `'numObservers'` is given (default: false)
+- `'numObservers'`: Number of cascaded observers (default: 1)
+- `'estimateLayers'`: Observer used for each state estimate (default: the last one)
+- `'observerGains'`, `'controllerGains'`: Custom gains that replace the computed ones
 
 **Example:**
 ```matlab
@@ -195,9 +200,13 @@ Update saturation limits.
 
 Update input delay setting.
 
-**`updateTuning(Tsettle, kob)`**
+**`updateTuning(omega_c, omega_o)`**
 
-Update controller tuning parameters and recompute gains.
+Update the controller and observer bandwidths and recompute gains. `omega_o` can be a scalar or one value per observer.
+
+**`setControlGain(b0)`**
+
+Change the control gain estimate without resetting the observer.
 
 **`Xhat = getEstimatedStates()`**
 
@@ -220,20 +229,47 @@ disturbance estimates. The state estimates used for control can come from any of
 
 ## ADRC_app.m
 
-Interactive GUI application for ADRC simulation.
+Interactive application that runs the control loop in real time.
 
-**Features:**
-- System transfer function input (numerator/denominator)
-- Controller tuning sliders (Tsettle, kob, b0)
-- Input delay configuration (matched/unmatched)
-- Control saturation limits
-- Reference signal generator (Step, Sinusoid, Sawtooth)
-- TD method selection with parameter adjustment
-- Real-time plotting
-
-**Usage:**
 ```matlab
 ADRC_app
+```
+
+- **Run**, **Reset** and **Finish** start or pause the run, go back to time zero, and compute the rest immediately. **Speed** sets the pace, from 0.1x to as fast as possible.
+- Settings marked with a dot (tuning, saturation, reference, disturbance, noise) take effect while the simulation is running. The others (plant, delay, timing, ADRC order, cascaded observers, tracking differentiator) need a new run; the Reset button then reads *Reset to apply*.
+- **Kick** pushes the plant with a short input disturbance.
+- **Hold run** keeps the current run in the background, faded, and shows its metrics under the new ones.
+- **+ Add plot** adds a plot. The menu on each plot changes what it shows; *Custom...* combines any of the logged signals.
+- The *True total disturbance* is calculated from the plant model, so it can be compared with the ESO estimate. It is only defined when the ADRC order equals the relative degree of the plant.
+- The **File** menu saves and opens configurations, exports the run to CSV or the workspace, and copies the plots into a normal figure.
+
+The theme switch needs MATLAB R2025a or later.
+
+The app can also be used from code:
+
+```matlab
+app = ADRC_app;
+app.setValue('Tsettle', 0.5);
+app.finish();
+y = app.Sim.get('y');
+```
+
+## +adrc/Simulator.m
+
+The simulation behind the app, usable without it. It handles plants with
+integrators, input delay, input disturbance and measurement noise, and can be
+advanced in pieces and retuned in between:
+
+```matlab
+cfg = adrc.Simulator.defaultConfig();
+cfg.num = 1;  cfg.den = [1 0 0];  cfg.b0 = 1;
+sim = adrc.Simulator(cfg);
+sim.advance(5000);              % first 5000 steps of length dt
+cfg.Tsettle = 0.5;
+sim.update(cfg);                % retune without restarting
+sim.advance(inf);               % run to the end
+plot(sim.time, sim.get('y'));
+sim.metrics()
 ```
 
 ## demo.m

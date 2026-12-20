@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: If you use this software, please cite it as below.
+type: software
+title: Active Disturbance Rejection Control (ADRC)
+abstract: >-
+  Python, C++, MATLAB and Simulink implementations of Active Disturbance
+  Rejection Control with extended state observers, cascaded observers,
+  tracking differentiators, input delay compensation and control saturation.
+authors:
+  - family-names: Gilak
+    given-names: Mohammadreza
+    alias: MRGilak
+repository-code: https://github.com/MRGilak/Active-Disturbance-Rejection-Controller
+url: https://mgilak.ir/projects/active-disturbance-rejection-control/
+license: MIT
+keywords:
+  - control systems
+  - active disturbance rejection control
+  - extended state observer
+  - tracking differentiator

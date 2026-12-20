@@ -213,6 +213,31 @@ def test_cascaded_mode_runs_and_reporting():
                       controller.get_observer_states()[-1, :].sum())
 
 
+def test_use_cascaded_alone_adds_second_observer():
+    flag, explicit, single = ADRC(2), ADRC(2), ADRC(2)
+    flag.initialize(Tsettle=1.0, use_cascaded=True)
+    explicit.initialize(Tsettle=1.0, numObservers=2)
+    single.initialize(Tsettle=1.0, use_cascaded=True, numObservers=1)
+    assert flag.get_observer_states().shape == (3, 2)
+    assert single.get_observer_states().shape == (3, 1)
+    for _ in range(20):
+        assert flag.step(1.0, 0.1) == explicit.step(1.0, 0.1)
+
+
+@pytest.mark.parametrize('kwargs, omega_o', [
+    ({}, 40.0),
+    ({'omega_c': 6.0}, 40.0),
+    ({'omega_c': 6.0, 'kob': 5}, 30.0),
+    ({'omega_c': 6.0, 'kob': 5, 'omega_o': 50.0}, 50.0),
+    ({'Tsettle': 1.0}, 60.0),
+    ({'Tsettle': 1.0, 'kob': 5}, 30.0),
+])
+def test_observer_bandwidth_selection(kwargs, omega_o):
+    controller = ADRC(2)
+    controller.initialize(**kwargs)
+    assert controller.omega_o == pytest.approx([omega_o])
+
+
 def test_generalized_configuration_supports_multiple_esos_and_arbitrary_order():
     controller = ADRC(5)
     controller.initialize(

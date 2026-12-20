@@ -42,6 +42,7 @@ endif()
 
 add_test(NAME adrc_tests COMMAND adrc_tests)
 
+# Writes the results compared by python/tests/test_cross_language.py
 add_executable(adrc_cross_language tests/cross_language_runner.cpp)
 target_link_libraries(adrc_cross_language PRIVATE adrc)
 

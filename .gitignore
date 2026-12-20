@@ -140,3 +140,6 @@ slprj/
 *.slxc
 *.autosave
 matlab/codegen/generated/
+
+# Diagrams
+*.drawio

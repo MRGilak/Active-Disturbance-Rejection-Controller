@@ -11,11 +11,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        include:
-          - os: ubuntu-latest
-            cmake-generator: "Unix Makefiles"
-          - os: windows-latest
-            cmake-generator: "Visual Studio 17 2022"
+        os: [ubuntu-latest, windows-latest]
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -23,7 +19,7 @@ jobs:
       - name: Configure CMake
         working-directory: cpp/adrc
         run: |
-          cmake -S . -B build -G "${{ matrix.cmake-generator }}"
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 
       - name: Build
         working-directory: cpp/adrc
@@ -44,4 +40,20 @@ jobs:
           else
             ./build/demo_cpp 2>&1 | head -20
           fi
+        shell: bash
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Compare C++ against Python
+        run: |
+          python -m pip install numpy scipy pytest
+          if [ "${{ runner.os }}" = "Windows" ]; then
+            export ADRC_CPP_COMPARISON_EXE=cpp/adrc/build/Release/adrc_cross_language.exe
+          else
+            export ADRC_CPP_COMPARISON_EXE=cpp/adrc/build/adrc_cross_language
+          fi
+          python -m pytest python/tests/test_cross_language.py -v -rs
         shell: bash

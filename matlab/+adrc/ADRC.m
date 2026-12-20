@@ -102,11 +102,11 @@ classdef ADRC < handle
             obj.dT = p.Results.dT;
             obj.uMin = p.Results.uMin;
             obj.uMax = p.Results.uMax;
-            obj.useCascaded = p.Results.useCascaded;
-            if p.Results.numObservers > 1
-                obj.useCascaded = true;
-            end
             obj.numObservers = p.Results.numObservers;
+            if p.Results.useCascaded && ismember('numObservers', p.UsingDefaults)
+                obj.numObservers = 2;
+            end
+            obj.useCascaded = p.Results.useCascaded || obj.numObservers > 1;
             if isscalar(obj.omega_o)
                 obj.omega_o = repmat(obj.omega_o, 1, obj.numObservers);
             elseif numel(obj.omega_o) == obj.numObservers
@@ -117,11 +117,11 @@ classdef ADRC < handle
             end
             obj.estimateLayers = p.Results.estimateLayers;
             if isempty(obj.estimateLayers)
-                obj.estimateLayers = repmat(p.Results.numObservers, obj.n, 1);
+                obj.estimateLayers = repmat(obj.numObservers, obj.n, 1);
             else
                 obj.estimateLayers = obj.estimateLayers(:);
                 if numel(obj.estimateLayers) ~= obj.n || any(obj.estimateLayers < 1) || ...
-                        any(obj.estimateLayers > p.Results.numObservers)
+                        any(obj.estimateLayers > obj.numObservers)
                     error('ADRC:Initialize', ...
                         'estimateLayers must contain %d values between 1 and numObservers', obj.n);
                 end
@@ -340,6 +340,13 @@ classdef ADRC < handle
             obj.computeControllerGains();
         end
         
+        function setControlGain(obj, b0)
+            % Change the control gain estimate b0 without resetting the observer
+            validateattributes(b0, {'numeric'}, {'scalar', 'real', 'finite', 'nonzero'});
+            obj.b0 = b0;
+            obj.computeESOGains();
+        end
+
         function Xhat = getEstimatedStates(obj)
             Xhat = [obj.getSelectedStates(); obj.getEstimatedDisturbance()];
         end

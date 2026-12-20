@@ -26,12 +26,19 @@ class ADRC:
         self.useCascaded = False
         self.isInitialized = False
 
-    def initialize(self, omega_c=4.0, omega_o=40.0, Tsettle=None, kob=10,
+    def initialize(self, omega_c=4.0, omega_o=None, Tsettle=None, kob=None,
                    b0=1.0, uMin=-np.inf, uMax=np.inf, dT=0.01,
                    XhatInit=None, uInit=0.0, inputDelay=0.0,
                    TD_method="none", TD_params=None, useCascaded=False,
-                   numObservers=1, estimateLayers=None, observerGains=None,
+                   numObservers=None, estimateLayers=None, observerGains=None,
                    controllerGains=None, **legacy):
+        """Configure the controller.
+
+        Tune with the bandwidths omega_c and omega_o, or with Tsettle and kob
+        (omega_o = kob * omega_c, kob = 10 by default). Tsettle overrides both
+        bandwidths; kob without Tsettle is used only if omega_o is not given.
+        useCascaded=True uses two observers unless numObservers is given.
+        """
         # Keep the pre-generalization spelling usable by existing callers.
         if "dt" in legacy:
             dT = legacy.pop("dt")
@@ -45,12 +52,17 @@ class ADRC:
         Ke = legacy.pop("Ke", 1.0)
         if legacy:
             raise TypeError("Unexpected parameter(s): " + ", ".join(legacy))
+        kob_given = kob is not None
+        kob = kob if kob_given else 10
+        if numObservers is None:
+            numObservers = 2 if useCascaded else 1
         if Tsettle is not None:
             if Tsettle <= 0:
                 raise ValueError("Tsettle must be positive")
             omega_c = 2.0 * (self.n + 1) / Tsettle
-            if "omega_o" not in legacy:
-                omega_o = omega_c * kob
+            omega_o = omega_c * kob
+        elif omega_o is None:
+            omega_o = omega_c * kob if kob_given else 40.0
         if dT <= 0 or numObservers < 1 or int(numObservers) != numObservers:
             raise ValueError("dT must be positive and numObservers must be a positive integer")
         if omega_c <= 0 or np.any(np.asarray(omega_o) <= 0) or kob <= 0:

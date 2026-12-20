@@ -2,7 +2,7 @@
 
 This repository contains Python, C++, MATLAB, and Simulink implementation of Active Disturbance Rejection Control with Extended State Observer (ESO), Tracking Differentiator (TD), input delay compensation, control saturation, and support for optional use of the cascaded structure.
 
-I've summarized a comprehensive note on the theoretical background of _actve disturbance rejection controller_ and _tracking differentiators_. You can find it in [here](/docs/theory.md). A brief explanation of the cascaded ESO is given below.
+I've summarized a comprehensive note on the theoretical background of _actve disturbance rejection controller_ and _tracking differentiators_. You can find it in [here](https://github.com/MRGilak/Active-Disturbance-Rejection-Controller/blob/main/docs/theory.md). A brief explanation of the cascaded ESO is given below.
 
 __Note__: Important notes for the Python, C++, Matlab, and Simulink implementations are given after the introduction!
 
@@ -21,13 +21,13 @@ from all ESO layers. The state estimates used for control can come from any of t
 
 Here are some figures showing the controller in action, in presence of time-varying referece signal, input delay, input saturation, etc.
 
-![alt text](assets/images/ADRC_demo1.jpg)
+![alt text](https://raw.githubusercontent.com/MRGilak/Active-Disturbance-Rejection-Controller/main/assets/images/ADRC_demo1.jpg)
 
-![alt text](assets/images/ADRC_demo2.jpg)
+![alt text](https://raw.githubusercontent.com/MRGilak/Active-Disturbance-Rejection-Controller/main/assets/images/ADRC_demo2.jpg)
 
-![alt text](assets/images/ADRC_demo3.jpg)
+![alt text](https://raw.githubusercontent.com/MRGilak/Active-Disturbance-Rejection-Controller/main/assets/images/ADRC_demo3.jpg)
 
-![alt text](assets/images/ADRC_app.png)
+![alt text](https://raw.githubusercontent.com/MRGilak/Active-Disturbance-Rejection-Controller/main/assets/images/ADRC_app.png)
 
 ---
 Please pay attention to the following:
@@ -45,9 +45,13 @@ _Disclaimer_: This badge is provided by shields.io. Source analytics dashboard: 
 
 __Note__: To be able to use all the Python codes, especially the demo script, you need to have the following packages installed:
 - numpy
-- scipy          (only needed for the demo)
+- scipy
 - matplotlib     (only needed for the demo)
 - python-control (only needed for the demo)
+
+`pip install adrc` installs the first two; `pip install "adrc[demo]"` installs all four.
+
+__Releasing__: set `__version__` in `python/adrc/__init__.py`, date the version in `CHANGELOG.md`, push, and publish a GitHub release tagged `v<version>` (for example `v2.0.0`). The release is tested and uploaded to PyPI automatically. The one-time PyPI setup is described in `.github/workflows/publish-pypi.yml`.
 
 # C++
 
@@ -60,6 +64,14 @@ cmake --build cpp/adrc/build --config Release
 ctest --test-dir cpp/adrc/build -C Release --output-on-failure
 ```
 
+After building, check that the C++, Python, MATLAB and Simulink results agree with:
+
+``` bash
+python -m pytest python/tests/test_cross_language.py -rs
+```
+
+Anything that is not installed is skipped. MATLAB takes a minute or two to start; add `-k cpp` to compare only C++ and Python.
+
 # Simulink
 Discrete controller implementations are available for first and second-order systems in simulink. There is also a continuous-time implementation for second-order systems. Continuous-time first-order systems will be added as well.
 Please pay attention to the following:
@@ -69,7 +81,9 @@ Please pay attention to the following:
 - The Simulink files are generated using MATLAB 2025b. If you have an older version and need the files, you can contact me to export them for you. I will add automatic support for older versions as well in the future. You can caontact me via email at _mrgilak02@gmail.com_, but I might not be able to respond quickly due to frequent internet shutdowns in Iran :)
 
 # MATLAB
-You can take a look at [this file](/docs/matlab_docs.md) to see how the code works.
+For an interactive simulation, open the `matlab` folder and run `ADRC_app`. The loop runs in real time, and you can change the tuning, reference, saturation, disturbance and noise while it is moving, push the plant with a disturbance, add and rearrange plots, and compare two runs. No toolboxes are needed.
+
+You can take a look at [this file](https://github.com/MRGilak/Active-Disturbance-Rejection-Controller/blob/main/docs/matlab_docs.md) to see how the code works.
 
 **_Note_**: I have tried to use the same names in MATLAB, Python, and C++; however, I still feel it's necessary to add proper documentation for each. This is in the [TODOs](#todos).
 
@@ -87,6 +101,8 @@ You can take a look at [this file](/docs/matlab_docs.md) to see how the code wor
  - [ ] add support for multiple generations of older Simulink versions (distant future!)
 
 ---
+Changes are listed in the [changelog](https://github.com/MRGilak/Active-Disturbance-Rejection-Controller/blob/main/CHANGELOG.md). To cite this repository, use [CITATION.cff](https://github.com/MRGilak/Active-Disturbance-Rejection-Controller/blob/main/CITATION.cff).
+
 This repo is maintained by [me](https://github.com/MRGilak). Contributions are welcome as well.
 ---
 

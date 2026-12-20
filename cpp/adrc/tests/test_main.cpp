@@ -289,8 +289,21 @@ static void test_adrc_cascaded_mode() {
     }
     CHECK(controller.getEstimatedStates().size() == 3);
     CHECK(controller.getObserverStates(1).size() == 3);
+    // useCascaded alone adds a second observer.
+    CHECK(controller.getObserverStates().size() == 6);
+    CHECK(controller.getObserverStates(2).back() != 0.0);
     CHECK(controller.getEstimatedDisturbance() ==
-          controller.getObserverStates(1).back());
+          controller.getObserverStates(1).back() + controller.getObserverStates(2).back());
+}
+
+static void test_adrc_braced_bandwidth() {
+    // A single braced bandwidth must not select the settling time overload.
+    ADRC braced(2), settling(2);
+    braced.initialize(6.0, {60.0});
+    settling.initialize(1.0, 10.0);
+    for (int i = 0; i < 20; ++i) {
+        CHECK(std::abs(braced.step(1.0, 0.1) - settling.step(1.0, 0.1)) < 1e-9);
+    }
 }
 
 static void test_adrc_reset_and_setters() {
@@ -341,6 +354,7 @@ int main() {
     test_adrc_saturation();
     test_adrc_input_delay();
     test_adrc_cascaded_mode();
+    test_adrc_braced_bandwidth();
     test_adrc_reset_and_setters();
 
     std::cout << g_checks << " checks, " << g_failures << " failures" << std::endl;

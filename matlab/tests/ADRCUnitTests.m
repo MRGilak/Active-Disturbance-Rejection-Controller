@@ -125,6 +125,31 @@ classdef ADRCUnitTests < matlab.unittest.TestCase
 
         % --- Cascaded mode / misc API -------------------------------------
 
+        function testUseCascadedAloneAddsSecondObserver(tc)
+            flag = adrc.ADRC(2);
+            flag.initialize('Tsettle', 1, 'useCascaded', true);
+            explicit = adrc.ADRC(2);
+            explicit.initialize('Tsettle', 1, 'numObservers', 2);
+            single = adrc.ADRC(2);
+            single.initialize('Tsettle', 1, 'useCascaded', true, 'numObservers', 1);
+
+            tc.verifySize(flag.getObserverStates(), [3 2]);
+            tc.verifySize(single.getObserverStates(), [3 1]);
+            for k = 1:20
+                tc.verifyEqual(flag.step(1, 0.1), explicit.step(1, 0.1));
+            end
+        end
+
+        function testKobWithoutTsettle(tc)
+            ratio = adrc.ADRC(2);
+            ratio.initialize('omega_c', 6, 'kob', 5);
+            bandwidth = adrc.ADRC(2);
+            bandwidth.initialize('omega_c', 6, 'omega_o', 30);
+            for k = 1:20
+                tc.verifyEqual(ratio.step(1, 0.1), bandwidth.step(1, 0.1));
+            end
+        end
+
         function testCascadedModeReporting(tc)
             controller = adrc.ADRC(2);
             controller.initialize('omega_c', 4, 'omega_o', 40, 'b0', 1, 'dT', 0.01, ...

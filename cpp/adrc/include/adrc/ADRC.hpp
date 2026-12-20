@@ -1,6 +1,7 @@
 #ifndef ADRC_HPP
 #define ADRC_HPP
 
+#include <initializer_list>
 #include <vector>
 #include <string>
 #include <limits>
@@ -67,7 +68,8 @@ public:
     // Destructor
     ~ADRC();
     
-    // Initialize method
+    // Tune with a settling time and an observer bandwidth multiplier.
+    // useCascaded_val = true uses two observers.
     void initialize(double Tsettle_val = 1.0, 
                    double kob_val = 10.0, 
                    double b0_val = 1.0,
@@ -82,6 +84,9 @@ public:
                    std::vector<double> TD_params = {},
                    bool useCascaded_val = false);
 
+    // Tune with the controller bandwidth and one observer bandwidth per observer
+    // (or one for all). numObservers_val = 0 uses two observers if
+    // useCascaded_val is true, and one otherwise.
     void initialize(double omega_c_val, std::vector<double> omega_o_val,
                     double b0_val = 1.0,
                     double uMin_val = -std::numeric_limits<double>::infinity(),
@@ -92,7 +97,24 @@ public:
                     std::string TD_method = "none",
                     std::vector<double> TD_params = {},
                     bool useCascaded_val = false,
-                    int numObservers_val = 1,
+                    int numObservers_val = 0,
+                    std::vector<int> estimateLayers_val = {},
+                    std::vector<double> observerGains = {},
+                    std::vector<double> controllerGains = {});
+
+    // Same as above. Without it, a single braced bandwidth such as {40.0} would
+    // convert to double and select the settling time overload.
+    void initialize(double omega_c_val, std::initializer_list<double> omega_o_val,
+                    double b0_val = 1.0,
+                    double uMin_val = -std::numeric_limits<double>::infinity(),
+                    double uMax_val = std::numeric_limits<double>::infinity(),
+                    double dT_val = 0.01,
+                    std::vector<double> XhatInit = {},
+                    double uInit = 0.0, double inputDelay = 0.0,
+                    std::string TD_method = "none",
+                    std::vector<double> TD_params = {},
+                    bool useCascaded_val = false,
+                    int numObservers_val = 0,
                     std::vector<int> estimateLayers_val = {},
                     std::vector<double> observerGains = {},
                     std::vector<double> controllerGains = {});
